@@ -1,0 +1,6 @@
+{
+  "name": "Simples Agenda",
+  "description": "Gestão Inteligente para Barbearias — Agenda inteligente, link público de agendamento, confirmação automática por WhatsApp, controle de salas, equipe e financeiro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

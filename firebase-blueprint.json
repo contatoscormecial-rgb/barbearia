@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marker document identifying a user UID as an administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Admin-issued invite keyed by normalized email linking a Google account to a barber profile.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "barber"] },
+        "barberId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated staff user profile and role mapping.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "barber"] },
+        "barberId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "PublicSettings": {
+      "title": "PublicSettings",
+      "description": "Publicly readable barbershop profile, opening hours, and cancellation rules.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "instagram": { "type": "string", "maxLength": 80 },
+        "cancellationPolicy": { "type": "string", "maxLength": 1000 },
+        "minCancelHours": { "type": "number" },
+        "slotIntervalMinutes": { "type": "number" },
+        "lgpdNotice": { "type": "string", "maxLength": 1000 },
+        "openingHours": { "type": "object" },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopName", "address", "phone", "cancellationPolicy", "minCancelHours", "slotIntervalMinutes", "openingHours", "updatedAt"]
+    },
+    "IntegrationSettings": {
+      "title": "IntegrationSettings",
+      "description": "Admin-only WhatsApp automation configuration and message templates.",
+      "type": "object",
+      "properties": {
+        "autoConfirmEnabled": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderHoursBefore": { "type": "number" },
+        "notifyChangesEnabled": { "type": "boolean" },
+        "providerMode": { "type": "string", "enum": ["meta_cloud", "evolution", "custom_webhook", "wa_link"] },
+        "confirmationTemplate": { "type": "string", "maxLength": 1500 },
+        "reminderTemplate": { "type": "string", "maxLength": 1500 },
+        "rescheduleTemplate": { "type": "string", "maxLength": 1500 },
+        "cancellationTemplate": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["autoConfirmEnabled", "reminderEnabled", "reminderHoursBefore", "notifyChangesEnabled", "providerMode", "confirmationTemplate", "reminderTemplate", "rescheduleTemplate", "cancellationTemplate", "updatedAt"]
+    },
+    "Barber": {
+      "title": "Barber",
+      "description": "Publicly visible barber profile for booking and scheduling (zero PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "specialties": { "type": "array" },
+        "workingHours": { "type": "object" },
+        "daysOff": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "specialties", "workingHours", "daysOff", "active", "createdAt", "updatedAt"]
+    },
+    "BarberPrivate": {
+      "title": "BarberPrivate",
+      "description": "Restricted barber compensation and contact PII.",
+      "type": "object",
+      "properties": {
+        "barberId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "commissionRate": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["barberId", "commissionRate", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Barbershop service offering with pricing, duration, enabled barbers, and linked resources.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 300 },
+        "price": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "barberIds": { "type": "array" },
+        "resourceIds": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "price", "durationMinutes", "barberIds", "resourceIds", "active", "createdAt", "updatedAt"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Room, barber chair, or equipment tracked for conflict prevention and maintenance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "type": { "type": "string", "enum": ["room", "chair", "equipment"] },
+        "status": { "type": "string", "enum": ["available", "maintenance"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "status", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Customer record with contact details, preferences, and LGPD consent metadata (staff-only read).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "favoriteServices": { "type": "array" },
+        "lastVisit": { "type": "string", "maxLength": 40 },
+        "totalVisits": { "type": "number" },
+        "noShowCount": { "type": "number" },
+        "preferences": { "type": "string", "maxLength": 1000 },
+        "lgpdConsent": { "type": "boolean" },
+        "lgpdConsentAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "whatsapp", "lgpdConsent", "createdAt", "updatedAt"]
+    },
+    "PublicSlot": {
+      "title": "PublicSlot",
+      "description": "Non-PII occupied time slot lock preventing double-bookings in real time.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tokenId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "barberId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resourceIds": { "type": "array" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "endTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled", "no_show"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "barberId", "resourceIds", "date", "startTime", "endTime", "status", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Full barbershop appointment record linking client, barber, service, resources, and payment status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tokenId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clientWhatsapp": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "barberId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "barberName": { "type": "string", "maxLength": 100 },
+        "serviceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceName": { "type": "string", "maxLength": 100 },
+        "servicePrice": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "resourceIds": { "type": "array" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "endTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled", "no_show"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "paid"] },
+        "paymentMethod": { "type": "string", "enum": ["none", "cash", "pix", "card"] },
+        "whatsappStatus": { "type": "string", "maxLength": 40 },
+        "reminderSent": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "source": { "type": "string", "enum": ["internal", "public_link"] },
+        "lgpdConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slotId", "clientId", "clientName", "clientWhatsapp", "barberId", "barberName", "serviceId", "serviceName", "servicePrice", "durationMinutes", "resourceIds", "date", "startTime", "endTime", "status", "paymentStatus", "source", "lgpdConsent", "createdAt", "updatedAt"]
+    },
+    "AppointmentToken": {
+      "title": "AppointmentToken",
+      "description": "Public capability token allowing a customer to confirm or cancel their own booking via WhatsApp link without exposing PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "barberName": { "type": "string", "maxLength": 100 },
+        "serviceName": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "startTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed", "no_show"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "slotId", "barberName", "serviceName", "date", "startTime", "status", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial income or expense entry including payment method and barber commission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "pix", "card"] },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "barberId": { "type": "string", "maxLength": 128 },
+        "barberName": { "type": "string", "maxLength": 100 },
+        "commissionAmount": { "type": "number" },
+        "commissionPaid": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "category", "description", "amount", "paymentMethod", "date", "createdAt", "updatedAt"]
+    },
+    "CashClosing": {
+      "title": "CashClosing",
+      "description": "Daily register closing summary for a specific date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "totalIncome": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "totalCommissions": { "type": "number" },
+        "netBalance": { "type": "number" },
+        "cashTotal": { "type": "number" },
+        "pixTotal": { "type": "number" },
+        "cardTotal": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "closedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "totalIncome", "totalExpenses", "totalCommissions", "netBalance", "cashTotal", "pixTotal", "cardTotal", "closedBy", "createdAt"]
+    },
+    "WhatsappLog": {
+      "title": "WhatsappLog",
+      "description": "Audit log of automated and manual WhatsApp notifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "recipientPhone": { "type": "string", "maxLength": 30 },
+        "messageType": { "type": "string", "enum": ["confirmation", "reminder", "reschedule", "cancellation", "manual"] },
+        "messageBody": { "type": "string", "maxLength": 2000 },
+        "deliveryStatus": { "type": "string", "enum": ["sent", "queued", "wa_link_ready", "failed", "confirmed_by_client", "cancelled_by_client"] },
+        "provider": { "type": "string", "maxLength": 40 },
+        "errorDetail": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientName", "recipientPhone", "messageType", "messageBody", "deliveryStatus", "provider", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role markers"
+    },
+    "/staffInvites/{email}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Admin-created staff role invites keyed by email"
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Staff user accounts and roles"
+    },
+    "/settings/public": {
+      "schema": { "$ref": "#/entities/PublicSettings" },
+      "description": "Public barbershop settings"
+    },
+    "/settings/integrations": {
+      "schema": { "$ref": "#/entities/IntegrationSettings" },
+      "description": "Admin-only WhatsApp automation settings"
+    },
+    "/barbers/{barberId}": {
+      "schema": { "$ref": "#/entities/Barber" },
+      "description": "Public barber schedules and specialties"
+    },
+    "/barbers/{barberId}/private/info": {
+      "schema": { "$ref": "#/entities/BarberPrivate" },
+      "description": "Restricted barber commission and PII"
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Barbershop services catalog"
+    },
+    "/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Rooms, chairs, and equipment"
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Customer profiles with LGPD metadata (staff-only read)"
+    },
+    "/publicSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/PublicSlot" },
+      "description": "Non-PII occupied time slot locks"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Full appointment records (staff-only read)"
+    },
+    "/appointmentTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/AppointmentToken" },
+      "description": "Public confirmation/cancellation tokens"
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Financial transactions and commissions"
+    },
+    "/cashClosings/{closingId}": {
+      "schema": { "$ref": "#/entities/CashClosing" },
+      "description": "Daily cash register closings"
+    },
+    "/whatsappLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WhatsappLog" },
+      "description": "WhatsApp notification delivery logs"
+    }
+  }
+}
